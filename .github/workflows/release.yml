@@ -41,6 +41,8 @@ jobs:
           dotnet-version: '10.0.x'
           cache: true
           cache-dependency-path: '**/*.csproj'
+      - name: Match menu contracts to Armory and HudChecks SDK
+        run: dotnet add sws2-cs2menus/contracts/Sws2Cs2Menus.Contracts.csproj package SwiftlyS2.CS2 --version 1.5.3 --no-restore
       - name: Compute and inject stable version
         id: version
         env:
