@@ -37,6 +37,18 @@ public partial class Sws2Armory(ISwiftlyCore core) : BasePlugin(core)
 
     public override void Load(bool hotReload)
     {
+        var coreConfig = Path.GetFullPath(Path.Combine(Core.PluginPath, "..", "..", "configs", "core.jsonc"));
+        if (File.Exists(coreConfig))
+        {
+            using var config = new ConfigurationBuilder().AddJsonFile(coreConfig).Build() as ConfigurationRoot;
+            if (config!.AsEnumerable().Any(pair =>
+                pair.Key.Split(':')[^1].Equals("FollowCS2ServerGuidelines", StringComparison.OrdinalIgnoreCase)
+                && bool.TryParse(pair.Value, out var enabled) && enabled))
+            {
+                Core.Logger.LogWarning("[sws2-armory] Armory inactive: FollowCS2ServerGuidelines is enabled in {Path}. Cosmetic writes are blocked. Review server policy and restart after configuration changes.", coreConfig);
+                return;
+            }
+        }
         _catalog = new CosmeticCatalog(Path.Combine(Core.PluginPath, "resources/catalog/items.json"));
         _econ = new EconApplicator(_catalog);
         _store = new LoadoutStore(Path.Combine(Core.PluginDataDirectory, "players"),
@@ -100,6 +112,7 @@ public partial class Sws2Armory(ISwiftlyCore core) : BasePlugin(core)
 
     public override void Unload()
     {
+        if (!_loaded) return;
         _loaded = false;
         CloseOwnedMenus();
         _customHudAvailable = null;
